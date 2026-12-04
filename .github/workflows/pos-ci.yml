@@ -1,0 +1,16 @@
+name: PoS foundation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        config: [Debug, Release]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libboost-dev libssl-dev
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.config }}
+      - run: cmake --build build --parallel 2
+      - run: ctest --test-dir build --output-on-failure
